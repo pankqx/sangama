@@ -1,0 +1,8 @@
+private.json
+journal.jsonl
+__pycache__/
+
+.env*
+*.jsonl
+hearthing-review*.json
+*.pem
