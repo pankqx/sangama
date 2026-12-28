@@ -8,12 +8,12 @@ def pair(prompts,cfg,api):
     def one(i):
         try:
             if i==0:
-                body=dict(model=cfg['openai_model'],input=prompts[0],store=False,max_output_tokens=1500)
+                body=dict(model=cfg['openai_model'],input=prompts[0],store=False,max_output_tokens=16000)
                 d=api('https://api.openai.com/v1/responses',{'Authorization':'Bearer '+cfg['openai_key'],'Content-Type':'application/json'},json.dumps(body).encode())
                 if d.get('status')!='completed':raise ValueError()
                 text=' '.join(c['text'] for o in d['output'] if o['type']=='message' for c in o['content'] if c['type']=='output_text')
             else:
-                body=dict(model='claude-opus-5-6',max_tokens=1500,messages=[dict(role='user',content=prompts[1])])
+                body=dict(model='claude-opus-5-6',max_tokens=16000,messages=[dict(role='user',content=prompts[1])])
                 d=api('https://api.anthropic.com/v1/messages',{'x-api-key':cfg['anthropic_key'],'anthropic-version':'2023-06-01','Content-Type':'application/json'},json.dumps(body).encode())
                 if d.get('stop_reason')=='max_tokens':raise ValueError()
                 text=' '.join(c['text'] for c in d['content'] if c['type']=='text')
