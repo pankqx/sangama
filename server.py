@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent
 host='127.0.0.1:8765'
 nonce=secrets.token_urlsafe()
 def api(url,headers,body):
-    with urlopen(Request(url,data=body,headers=headers),timeout=80) as r:return json.load(r)
+    with urlopen(Request(url,data=body,headers=headers),timeout=300) as r:return json.load(r)
 class Handler(BaseHTTPRequestHandler):
     def respond(self,data,mime):
         self.send_response(200)
