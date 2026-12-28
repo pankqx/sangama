@@ -3,7 +3,7 @@ import json
 import unittest
 
 import council
-from providers import ProviderError
+from providers import ProviderError, tools_used
 
 BRIEF = {"session": "2027-01-04", "stocks": [{"symbol": "AAA"}, {"symbol": "BBB"}]}
 
@@ -59,6 +59,11 @@ class CouncilTests(unittest.TestCase):
                     {"forecasts": answer(.5, .5)["forecasts"][:1] * 2}):
             with self.subTest(bad), self.assertRaises(ProviderError):
                 council.check(bad, ["AAA", "BBB"])
+
+    def test_codex_tool_use_is_noticed(self):
+        quiet = '{"type":"turn.started"}\nnot json\n{"type":"item.completed","item":{"type":"agent_message"}}'
+        self.assertEqual(tools_used(quiet), "")
+        self.assertEqual(tools_used(quiet + '\n{"type":"item.started","item":{"type":"command_execution"}}'), "command_execution")
 
     def test_call_edges(self):
         self.assertEqual([council.call(p) for p in (.55, .5499, .45, .4501)], ["UP", "PASS", "DOWN", "PASS"])
