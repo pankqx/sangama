@@ -55,6 +55,18 @@ def claude_cli(cfg, system, prompt, schema):
     return out["structured_output"], {"models_used": used, "usage": out.get("usage")}
 
 
+def tools_used(events):
+    """The first tool in Codex's event stream, or an empty string."""
+    for line in events.splitlines():
+        try:
+            kind = json.loads(line)["item"]["type"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if kind in ("command_execution", "file_change", "mcp_tool_call", "web_search"):
+            return kind
+    return ""
+
+
 def codex_cli(cfg, system, prompt, schema):
     with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as side:
         ask_for, answer = Path(side, "schema.json"), Path(side, "answer.json")
@@ -62,12 +74,14 @@ def codex_cli(cfg, system, prompt, schema):
         cmd = ["codex", "exec", "--model", cfg["model"], "--effort", cfg["effort"],
                "--sandbox", "read-only", "--web-search", "disabled", "--ephemeral",
                "--ignore-user-config", "--skip-git-repo-check", "--no-read-memories",
-               "--no-subagents", "--color", "never", "--output-schema", str(ask_for),
+               "--no-subagents", "--color", "never", "--json", "--output-schema", str(ask_for),
                "--output-last-message", str(answer), "-"]
         done = run(cmd, system + "\n\nDo not run commands or read files.\n\n" + prompt,
                    empty, plan_env("OPENAI_API_KEY", "CODEX_API_KEY"))
         if done.returncode or not answer.exists():
             raise ProviderError(f"Codex failed: {(done.stderr or done.stdout).strip()[-300:]}")
+        if used := tools_used(done.stdout):
+            raise ProviderError(f"Codex used a tool ({used}), so its answer was not from the brief alone")
         try:
             return json.loads(answer.read_text()), {"models_used": [cfg["model"]]}
         except ValueError:
