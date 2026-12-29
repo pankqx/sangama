@@ -1,4 +1,4 @@
-# The meeting, version council-1
+# The meeting, version council-2
 
 `council.py` takes one market brief and returns everything both models said.
 
@@ -6,7 +6,9 @@
 |---|---|---|
 | 1. Blind | Each model gets the same prompt and answers alone | Two independent opinions are worth more than one repeated |
 | 2. Challenge | Each reads the other's answer once and may revise its own | Catches a misread fact. One round only: longer debates can drift to a shared mistake |
-| 3. Team | The two revised probabilities are averaged. UP or DOWN needs both on the same side of 50% | A formula cannot be talked round by a confident answer |
+| 3. Team | The two revised probabilities are averaged | A formula cannot be talked round by a confident answer |
+
+Each model must take a side on every stock: above 50% is UP, below is DOWN. Version 1 allowed a pass and told the models to stay near 50%, and they passed on everything.
 
 The first answers are never overwritten. `blind_average` applies the stage 3 formula to the first answers, so the value of the challenge can be measured.
 

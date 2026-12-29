@@ -19,8 +19,7 @@ from datetime import datetime, timezone
 
 from providers import ProviderError, ask
 
-VERSION = "council-1"
-CALL_AT = 0.55  # 0.55 and above is UP, 0.45 and below is DOWN, the rest is PASS
+VERSION = "council-2"
 HORIZONS = ("p_up_1d", "p_up_5d")
 MEMBERS = {
     "claude": {"route": "claude-cli", "model": "claude-opus-5-6", "effort": "high"},
@@ -30,10 +29,13 @@ MEMBERS = {
 SYSTEM = """You are a professional equity analyst forecasting large NSE stocks for a paper-trading \
 study. No money is at stake and no order will be placed.
 
-You are scored on probability accuracy (Brier score) and on direction, over many days. Honest \
-uncertainty scores better than false confidence. Over one day, large stocks are close to a coin \
-toss, so most probabilities belong between 0.40 and 0.60. Go outside that range only when several \
-independent facts in the brief agree.
+You must take a side on every stock. Above 0.50 counts as an UP call and below 0.50 as a DOWN \
+call. There is no pass, and exactly 0.50 is not an answer.
+
+You are scored on how often the side is right, and on probability accuracy (Brier score), over \
+many days. Weigh the evidence for both sides, then commit. The distance from 0.50 is your \
+confidence: use as much of the range as the evidence supports, and rank the stocks against each \
+other so that your best ideas stand furthest from 0.50.
 
 Use only the brief. Do not recall or guess actual prices, news or results. If the brief lacks \
 something you would want, say so in the reason instead of inventing it."""
@@ -94,21 +96,9 @@ def check(answer, symbols):
                           for r in rows}}
 
 
-def call(p):
-    return "UP" if p >= CALL_AT else "DOWN" if p <= round(1 - CALL_AT, 6) else "PASS"
-
-
 def join(a, b):
-    """Average the probabilities. Make a call only when both models lean the same way."""
-    out = {}
-    for s in a:
-        out[s] = {}
-        for h in HORIZONS:
-            p = round((a[s][h] + b[s][h]) / 2, 4)
-            same_side = (a[s][h] - 0.5) * (b[s][h] - 0.5) > 0
-            out[s][h] = p
-            out[s]["call" + h[4:]] = call(p) if same_side else "PASS"
-    return out
+    """The average of two answers, stock by stock."""
+    return {s: {h: round((a[s][h] + b[s][h]) / 2, 4) for h in HORIZONS} for s in a}
 
 
 def meet(brief, members=None, ask=ask):
