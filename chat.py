@@ -18,7 +18,7 @@ RULES = ('Sangama chat v1. Answer the latest user question directly in plain tex
 def prompt(data):
     q=data.get('question')
     history=data.get('history',[])
-    if not isinstance(q,str) or not q.strip() or len(q)>10000 or not isinstance(history,list):
+    if not isinstance(q,str) or not q.strip() or len(q)>60000 or not isinstance(history,list):
         raise ValueError()
     context=json.dumps(history[-6:],ensure_ascii=False)
     if len(context)>32000: raise ValueError()
