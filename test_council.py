@@ -34,9 +34,8 @@ class CouncilTests(unittest.TestCase):
                      "gpt": [answer(.40, .60), answer(.54, .56)]})
         m = council.meet(BRIEF, ask=desk)
         self.assertEqual(m["blind"]["claude"]["forecasts"]["AAA"]["p_up_1d"], .70)
-        self.assertEqual(m["team"]["AAA"], {"p_up_1d": .58, "call_1d": "UP", "p_up_5d": .58, "call_5d": "UP"})
+        self.assertEqual(m["team"]["AAA"], {"p_up_1d": .58, "p_up_5d": .58})
         self.assertEqual(m["blind_average"]["AAA"]["p_up_1d"], .55)
-        self.assertEqual(m["blind_average"]["AAA"]["call_1d"], "PASS")  # they disagreed
 
     def test_both_models_get_the_same_blind_prompt_without_the_other_answer(self):
         desk = Desk({"claude": [answer(.6, .6)] * 2, "gpt": [answer(.6, .6)] * 2})
@@ -64,9 +63,6 @@ class CouncilTests(unittest.TestCase):
         quiet = '{"type":"turn.started"}\nnot json\n{"type":"item.completed","item":{"type":"agent_message"}}'
         self.assertEqual(tools_used(quiet), "")
         self.assertEqual(tools_used(quiet + '\n{"type":"item.started","item":{"type":"command_execution"}}'), "command_execution")
-
-    def test_call_edges(self):
-        self.assertEqual([council.call(p) for p in (.55, .5499, .45, .4501)], ["UP", "PASS", "DOWN", "PASS"])
 
     def test_meeting_is_plain_json(self):
         desk = Desk({"claude": [answer(.6, .6)] * 2, "gpt": [answer(.6, .6)] * 2})
