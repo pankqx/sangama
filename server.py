@@ -18,7 +18,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data.encode())
     def do_GET(self):
         if self.headers.get('Host')!=host or self.path not in ('/review','/guide.html'):return self.send_error(404)
-        file='index.html' if self.path=='/review' else 'guide.html'
+        file='review.html' if self.path=='/review' else 'guide.html'
         self.respond((root/'docs'/file).read_text().replace('NONCE_HERE',nonce),'text/html')
     def do_POST(self):
         if self.path!='/' or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host or self.headers.get('X-Lab')!=nonce:return self.send_error(403)
